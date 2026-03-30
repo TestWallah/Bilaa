@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>आधुनिक विश्व में चरवाहे - MCQ App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Earthy / Pastoralist Theme Colors */
+            --bg-color: #1a2421; /* Dark Forest Green */
+            --panel-bg: #263630;
+            --accent-green: #4caf50;
+            --accent-brown: #a1887f;
+            --accent-sand: #e6c280;
+            --accent-red: #e57373;
+            --text-main: #f5f5f5;
+            --text-muted: #b0bec5;
+        }
+        body {
+            font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            background-color: var(--bg-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at top right, rgba(76, 175, 80, 0.05), transparent 300px);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-brown); border-radius: 10px; }
+        
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            min-height: 100%;
+            padding: 20px;
+            animation: fadeIn 0.4s ease-in-out;
+            box-sizing: border-box;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Start Screen */
+        .hero-icon {
+            font-size: 70px;
+            color: var(--accent-sand);
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px rgba(230, 194, 128, 0.4));
+        }
+        .btn {
+            background: linear-gradient(135deg, #388e3c, #1b5e20);
+            color: white;
+            border: 1px solid #4caf50;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+        .btn:active { transform: scale(0.98); }
+        
+        /* Quiz Screen */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--accent-brown);
+        }
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent-sand);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-box {
+            background-color: var(--panel-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-sand);
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.5;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            background-color: var(--panel-bg);
+            border: 1px solid rgba(161, 136, 127, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        .option:hover { border-color: var(--accent-sand); background-color: #2e423a; }
+        .option.correct {
+            background-color: rgba(76, 175, 80, 0.15);
+            border-color: var(--accent-green);
+        }
+        .option.wrong {
+            background-color: rgba(229, 115, 115, 0.15);
+            border-color: var(--accent-red);
+        }
+        .option-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .option.correct .option-icon { background-color: var(--accent-green); border-color: var(--accent-green); color: white; }
+        .option.wrong .option-icon { background-color: var(--accent-red); border-color: var(--accent-red); color: white; }
+        
+        /* Explanation Box */
+        .explanation-box {
+            display: none;
+            background-color: rgba(230, 194, 128, 0.1);
+            border-left: 4px solid var(--accent-sand);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            animation: slideUp 0.3s ease;
+        }
+        .explanation-box.show { display: block; }
+        .explanation-title {
+            color: var(--accent-sand);
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .explanation-text {
+            font-size: 14px;
+            color: #d7ccc8;
+            line-height: 1.6;
+        }
+        
+        .next-btn-container {
+            margin-top: 20px;
+            display: none;
+            padding-bottom: 30px;
+        }
+        .next-btn-container.show { display: block; animation: slideUp 0.3s ease; }
+
+        /* End Screen */
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 8px solid var(--accent-sand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 auto 20px;
+            background-color: var(--panel-bg);
+            box-shadow: 0 0 20px rgba(230, 194, 128, 0.2);
+        }
+        .wrong-answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        .wrong-item {
+            background-color: var(--panel-bg);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-red);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .wrong-q { font-weight: 600; margin-bottom: 10px; font-size: 15px; color: #fff; }
+        .wrong-user-ans { color: var(--accent-red); font-size: 14px; margin-bottom: 5px; }
+        .wrong-correct-ans { color: var(--accent-green); font-size: 14px; margin-bottom: 10px; }
+        .wrong-exp { font-size: 13px; color: #bcaaa4; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active text-center justify-center">
+        <i class="fa-solid fa-mountain-sun hero-icon"></i>
+        <h1 class="text-3xl font-bold mb-2">आधुनिक विश्व में चरवाहे</h1>
+        <p class="text-[var(--text-muted)] mb-8 text-sm">कक्षा 9 - इतिहास (UPSC/SSC Foundation)<br>50 महत्त्वपूर्ण प्रश्न</p>
+        
+        <div class="bg-[var(--panel-bg)] p-5 rounded-xl text-left mb-8 border border-[rgba(230,194,128,0.2)]">
+            <h3 class="font-semibold text-[var(--accent-sand)] mb-3"><i class="fa-solid fa-list-check mr-2"></i> टेस्ट के नियम:</h3>
+            <ul class="text-sm text-[#bcaaa4] space-y-3">
+                <li><i class="fa-solid fa-check text-green-500 mr-2"></i> <b>कुल 50 प्रश्न:</b> भारत और अफ्रीका के चरवाहों पर आधारित।</li>
+                <li><i class="fa-solid fa-clock text-green-500 mr-2"></i> <b>नो टाइमर:</b> सोच-समझकर सही जवाब दें।</li>
+                <li><i class="fa-solid fa-lightbulb text-green-500 mr-2"></i> <b>कांसेप्ट क्लैरिटी:</b> हर उत्तर के बाद गहरा विश्लेषण (Extra Facts)।</li>
+                <li><i class="fa-solid fa-chart-pie text-green-500 mr-2"></i> <b>रिपोर्ट कार्ड:</b> अंत में गलतियों की पूरी लिस्ट।</li>
+            </ul>
+        </div>
+
+        <button class="btn" onclick="startQuiz()">
+            <i class="fa-solid fa-play"></i> टेस्ट शुरू करें
+        </button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+        <div class="header">
+            <div class="font-semibold text-[var(--accent-sand)]"><i class="fa-solid fa-book-open mr-2"></i>इतिहास (NCERT)</div>
+            <div class="bg-[var(--panel-bg)] px-3 py-1 rounded-full text-sm font-semibold border border-[rgba(255,255,255,0.1)]" id="q-counter">
+                1 / 50
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div class="question-box" id="question-text">
+            प्रश्न लोड हो रहा है...
+        </div>
+
+        <div class="options-list" id="options-list">
+            <!-- Options will be injected here -->
+        </div>
+
+        <div class="explanation-box" id="explanation-box">
+            <div class="explanation-title"><i class="fa-solid fa-graduation-cap"></i> UPSC फैक्ट:</div>
+            <div class="explanation-text" id="explanation-text">व्याख्या यहाँ आएगी...</div>
+        </div>
+
+        <div class="next-btn-container" id="next-btn-container">
+            <button class="btn" style="background: linear-gradient(135deg, #e6c280, #c09d57); color: #1a2421; border-color: #e6c280;" onclick="nextQuestion()" id="next-btn">
+                अगला प्रश्न <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="screen">
+        <h2 class="text-2xl font-bold text-center mb-6 mt-4 text-[var(--accent-sand)]">टेस्ट परिणाम</h2>
+        
+        <div class="score-circle" id="final-score">
+            0/50
+        </div>
+        <p class="text-center text-lg font-semibold mb-2" id="score-msg">विश्लेषण हो रहा है...</p>
+        <p class="text-center text-[var(--text-muted)] text-sm mb-8">UPSC AIR 1 का सपना हर गलती को सुधारने से पूरा होगा!</p>
+
+        <div id="wrong-answers-container" style="display: none;">
+            <h3 class="text-xl font-bold text-[var(--accent-red)] border-b border-[rgba(255,255,255,0.1)] pb-2 mb-4">
+                <i class="fa-solid fa-triangle-exclamation mr-2"></i> सुधार के क्षेत्र (गलत उत्तर)
+            </h3>
+            <div class="wrong-answers-list" id="wrong-answers-list">
+                <!-- Wrong answers injected here -->
+            </div>
+        </div>
+
+        <button class="btn mb-8" onclick="location.reload()">
+            <i class="fa-solid fa-rotate-right"></i> पुनः अभ्यास करें
+        </button>
+    </div>
+</div>
+
+<script>
+    // 50 High-Quality MCQs based on Chapter: Pastoralists in the Modern World
+    const questions = [
+        {
+            q: "जम्मू-कश्मीर के 'गुज्जर बकरवाल' (Gujjar Bakarwals) समुदाय के लोग मुख्य रूप से क्या पालते हैं?",
+            options: ["ऊँट", "भेड़-बकरियाँ", "सूअर", "हाथी"],
+            correct: 1,
+            exp: "गुज्जर बकरवाल 19वीं सदी में यहाँ आकर बसे थे। सर्दियों में ये शिवालिक की निचली पहाड़ियों में रहते हैं और गर्मियों में पीर पंजाल पार करके कश्मीर की घाटी में चले जाते हैं।"
+        },
+        {
+            q: "हिमाचल प्रदेश के प्रसिद्ध चरवाहा समुदाय का क्या नाम है?",
+            options: ["रायका", "धंगर", "गद्दी (Gaddi)", "मासाई"],
+            correct: 2,
+            exp: "गद्दी समुदाय के लोग भी मौसमी उतार-चढ़ाव (Seasonal movement) के हिसाब से चलते हैं। वे सर्दियाँ शिवालिक की निचली पहाड़ियों में और गर्मियाँ लाहौल-स्पीति में बिताते हैं।"
+        },
+        {
+            q: "'बुग्याल' (Bugyals) शब्द का क्या अर्थ है?",
+            options: ["सूखे रेगिस्तान", "ऊँचे पहाड़ों पर स्थित हरे घास के मैदान", "गहरे समुद्र", "घने जंगल"],
+            correct: 1,
+            exp: "गर्मियों में जब पहाड़ों की बर्फ पिघलती है, तो वहाँ हरे-भरे घास के मैदान उग आते हैं जिन्हें 'बुग्याल' कहा जाता है। चरवाहे गर्मियों में यहीं अपने जानवर चराते हैं।"
+        },
+        {
+            q: "पहाड़ों के निचले हिस्से में पाए जाने वाले सूखे और घने जंगल के इलाके को क्या कहते हैं?",
+            options: ["भाबर (Bhabar)", "खादर", "तराई", "बांगड़"],
+            correct: 0,
+            exp: "भाबर (Bhabar) गढ़वाल और कुमाऊँ के निचले हिस्सों का सूखा जंगल है जहाँ सर्दियों में भोटिया, शेरपा और किन्नौरी चरवाहे अपने जानवर लाते हैं।"
+        },
+        {
+            q: "'धंगर' (Dhangars) चरवाहा समुदाय मुख्य रूप से भारत के किस राज्य से संबंधित है?",
+            options: ["राजस्थान", "महाराष्ट्र", "जम्मू-कश्मीर", "गुजरात"],
+            correct: 1,
+            exp: "धंगर महाराष्ट्र का एक बड़ा चरवाहा समुदाय है। 20वीं सदी की शुरुआत में इनकी आबादी लगभग 4 लाख 67 हज़ार थी। ये मुख्य रूप से भेड़-बकरियाँ पालते हैं और कंबल बुनते हैं।"
+        },
+        {
+            q: "मानसून (बारिश) के दौरान धंगर समुदाय के लोग कहाँ रहते हैं?",
+            options: ["कोंकण के तटीय इलाकों में", "महाराष्ट्र के मध्य पठार (Central Plateau) में", "हिमालय में", "थार रेगिस्तान में"],
+            correct: 1,
+            exp: "मानसून में महाराष्ट्र का मध्य पठार एक बड़ा चरागाह बन जाता है। यहाँ बारिश कम होती है और यह इलाका बाजरे की खेती के लिए जाना जाता है।"
+        },
+        {
+            q: "अक्टूबर के आसपास जब बाजरे की फसल कट जाती है, तब धंगर समुदाय चारे की तलाश में किस ओर निकल पड़ता है?",
+            options: ["कोंकण की ओर", "दिल्ली की ओर", "पंजाब की ओर", "नेपाल की ओर"],
+            correct: 0,
+            exp: "अक्टूबर में वे कोंकण (पश्चिमी तट) जाते हैं। कोंकण में बारिश बहुत होती है और वहाँ के किसान उनका स्वागत करते हैं ताकि उनके जानवरों से खेतों को गोबर की खाद मिल सके।"
+        },
+        {
+            q: "कोंकण के किसान धंगरों को उपहार में क्या देते थे, जिसे वे वापसी में अपने साथ ले जाते थे?",
+            options: ["सोना", "चावल", "मशीनें", "हथियार"],
+            correct: 1,
+            exp: "कोंकण में चावल की अच्छी पैदावार होती है। धंगर चावल लेकर वापस पठार पर लौटते थे क्योंकि सूखे पठारी इलाके में चावल नहीं उगता था।"
+        },
+        {
+            q: "'बंजारे' (Banjaras) मुख्य रूप से भारत के किन क्षेत्रों में पाए जाते हैं?",
+            options: ["केवल केरल में", "उत्तर प्रदेश, पंजाब, राजस्थान, मध्य प्रदेश और महाराष्ट्र", "केवल असम में", "केवल कश्मीर में"],
+            correct: 1,
+            exp: "बंजारे भारत के बहुत प्रसिद्ध घुमंतू लोग हैं। वे चारे की तलाश में लंबी दूरियाँ तय करते थे और रास्ते में गाँव वालों से अनाज के बदले अपने जानवर बेचते थे।"
+        },
+        {
+            q: "राजस्थान के रेगिस्तान में रहने वाले प्रसिद्ध चरवाहा समुदाय का नाम क्या है?",
+            options: ["रायका (Raika)", "गद्दी", "गुज्जर", "संथाल"],
+            correct: 0,
+            exp: "राजस्थान में बारिश कम और अनिश्चित होती है। इसलिए रायका लोग खेती के साथ-साथ जानवर पालने का काम भी करते थे। बरसात में वे बाड़मेर, जैसलमेर आदि में रहते थे।"
+        },
+        {
+            q: "रायका समुदाय का एक विशेष समूह (मारू रायका) किस जानवर को पालने के लिए जाना जाता है?",
+            options: ["हाथी", "ऊँट", "सुअर", "मछली"],
+            correct: 1,
+            exp: "मारू रायका मुख्य रूप से ऊँट पालते हैं, जबकि रायकाओं का दूसरा समूह भेड़-बकरियाँ पालता है। ऊँट रेगिस्तान के लिए सबसे अनुकूल जानवर है।"
+        },
+        {
+            q: "'कुरुमा' (Kuruma) और 'कुरुबा' (Kuruba) समुदाय के लोग मुख्य रूप से किस क्षेत्र में रहते हैं?",
+            options: ["हिमालय की चोटियों पर", "कर्नाटक और आंध्र प्रदेश के सूखे पठारों पर", "बंगाल की खाड़ी के पास", "अंडमान द्वीप पर"],
+            correct: 1,
+            exp: "कुरुमा और कुरुबा समुदाय भेड़-बकरियाँ पालते हैं और हाथ से बुने कंबल बेचते हैं। इनका जीवन मानसून और सूखे मौसम के हिसाब से चलता है, न कि सर्दी-गर्मी के हिसाब से।"
+        },
+        {
+            q: "औपनिवेशिक सरकार (British Rule) ने चरागाहों को 'परती भूमि' (Waste Land) क्यों माना?",
+            options: ["क्योंकि वह भूमि जहरीली थी", "क्योंकि उस भूमि से सरकार को कोई लगान (Tax) या कृषि उत्पाद नहीं मिलता था", "क्योंकि वहाँ शेर रहते थे", "क्योंकि वहाँ कारखाने लगाने थे"],
+            correct: 1,
+            exp: "अंग्रेजों के लिए ज़मीन का मतलब था खेती और राजस्व (Revenue)। जो ज़मीन खेती के काम नहीं आ रही थी, वह उनके लिए बेकार (Waste Land) थी। इसलिए उन्होंने 'परती भूमि नियम' लागू किए।"
+        },
+        {
+            q: "अंग्रेजों द्वारा बनाए गए 'वन अधिनियमों' (Forest Acts) के तहत कुछ जंगलों को 'आरक्षित' (Reserved) क्यों घोषित किया गया?",
+            options: ["जानवरों को बचाने के लिए", "वहाँ देवदार और साल जैसी कीमती लकड़ियाँ पैदा होती थीं, जो अंग्रेजों को चाहिए थीं", "आदिवासियों को घर देने के लिए", "पर्यटन के लिए"],
+            correct: 1,
+            exp: "आरक्षित वनों में रेलवे स्लीपर और जहाज़ बनाने के लिए मजबूत लकड़ी मिलती थी। इन वनों में चरवाहों को घुसने की बिल्कुल मनाही थी, जिससे उनका जीवन संकट में आ गया।"
+        },
+        {
+            q: "'संरक्षित वन' (Protected Forests) में चरवाहों को क्या अधिकार मिले थे?",
+            options: ["उन्हें पूरी आज़ादी थी", "कुछ कड़े नियमों और 'परमिट/पास' के साथ चराई की सीमित छूट थी", "उन्हें ज़मीन का मालिक बना दिया गया", "उन पर कोई टैक्स नहीं था"],
+            correct: 1,
+            exp: "इन वनों में उन्हें चराई की अनुमति तो थी, लेकिन उनके आने-जाने का समय तय था। अगर वे जंगल में तय समय से ज़्यादा रुकते, तो उन पर भारी जुर्माना लगता था।"
+        },
+        {
+            q: "ब्रिटिश सरकार ने 'आपराधिक जनजाति अधिनियम' (Criminal Tribes Act) किस वर्ष पारित किया?",
+            options: ["1857", "1871", "1947", "1905"],
+            correct: 1,
+            exp: "1871 में अंग्रेजों ने यह भयानक कानून बनाया। इसके तहत बहुत सारे घुमंतू समुदायों को जन्म से ही 'अपराधी' घोषित कर दिया गया और उन्हें बिना परमिट घूमने से रोक दिया गया।"
+        },
+        {
+            q: "अंग्रेजों ने चरवाहों पर 'चराई कर' (Grazing Tax) क्यों लगाया?",
+            options: ["जानवरों की भलाई के लिए फंड जुटाने", "अपनी आमदनी (Revenue) को ज़्यादा से ज़्यादा बढ़ाने के लिए", "चरवाहों को अमीर बनाने के लिए", "जंगलों को साफ करने के लिए"],
+            correct: 1,
+            exp: "19वीं सदी के मध्य में अंग्रेजों ने हर संभव चीज़ पर टैक्स लगा दिया था। चराई कर हर जानवर (Per head of cattle) के हिसाब से वसूला जाता था।"
+        },
+        {
+            q: "शुरुआत में चराई कर वसूलने का काम किसे सौंपा गया था?",
+            options: ["सेना को", "ठेकेदारों (Contractors) को", "ग्राम पंचायत को", "ब्रिटिश रानी को"],
+            correct: 1,
+            exp: "सरकार ने टैक्स वसूली की नीलामी कर दी और ठेकेदारों को काम दिया। ठेकेदार चरवाहों से बहुत ज़्यादा टैक्स वसूलते थे ताकि वे सरकार को पैसा देकर खुद भी भारी मुनाफा कमा सकें।"
+        },
+        {
+            q: "भारत के चरवाहों ने घटते चरागाहों की समस्या का सामना कैसे किया?",
+            options: ["सबने खेती शुरू कर दी", "कुछ ने जानवरों की संख्या कम कर दी, कुछ ने नए इलाके खोजे", "वे सब भारत छोड़कर चले गए", "उन्होंने जानवरों को मार दिया"],
+            correct: 1,
+            exp: "जब पुरानी जगहें बंद हो गईं, तो चरवाहों ने नए रास्ते खोजे। जैसे 1947 के बँटवारे के बाद ऊँट पालने वाले हरियाणा के खेतों में जाने लगे। कुछ अमीर चरवाहों ने ज़मीन खरीद ली।"
+        },
+        {
+            q: "अफ्रीका में दुनिया की लगभग कितनी प्रतिशत चरवाहा आबादी निवास करती है?",
+            options: ["आधी से ज़्यादा (Half of the world's pastoral population)", "10%", "5%", "बिल्कुल नहीं"],
+            correct: 0,
+            exp: "आज भी अफ्रीका के लगभग सवा दो करोड़ (22 मिलियन) लोग चरवाही पर निर्भर हैं। इनमें बेदुइन, बर्बेर, सोमाली, बोरान, और मासाई जैसे समुदाय शामिल हैं।"
+        },
+        {
+            q: "अफ्रीका का 'मासाई' (Maasai) चरवाहा समुदाय मुख्य रूप से किन देशों में पाया जाता है?",
+            options: ["दक्षिण अफ्रीका और ज़िम्बाब्वे", "मिस्र और लीबिया", "केन्या और तंजानिया (पूर्वी अफ्रीका)", "नाइजीरिया और घाना"],
+            correct: 2,
+            exp: "मासाई लोग पूर्वी अफ्रीका के निवासी हैं। 'मा-साई' शब्द का अर्थ होता है 'मेरे लोग' (My People)। ये पारंपरिक रूप से घुमंतू चरवाहे हैं।"
+        },
+        {
+            q: "1885 में यूरोपियन ताकतों (Britain और Germany) ने मासाई लैंड के साथ क्या किया?",
+            options: ["उन्हें आज़ादी दे दी", "एक सीधी लकीर खींचकर मासाई लैंड को आधा-आधा (ब्रिटिश केन्या और जर्मन तांगानिका) बाँट दिया", "मासाईयों को ज़मीन का मालिकाना हक़ दिया", "पूरा इलाका फ्रांस को दे दिया"],
+            correct: 1,
+            exp: "साम्राज्यवादी ताकतों ने अफ्रीका का बँटवारा करते हुए बिना सोचे-समझे मासाई लैंड के बीच से इंटरनेशनल बाउंड्री खींच दी, जिससे मासाईयों के बेहतरीन चरागाह छिन गए।"
+        },
+        {
+            q: "मासाई समुदाय से उनका लगभग कितना प्रतिशत चरागाह (Grazing land) छीन लिया गया था?",
+            options: ["10%", "30%", "60%", "90%"],
+            correct: 2,
+            exp: "गोरे आबादकारों (White settlers) को बसाने के लिए मासाईयों से उनकी 60% बेहतरीन ज़मीन छीन ली गई और उन्हें सूखे इलाकों में धकेल दिया गया, जहाँ न अच्छा चारा था न पानी।"
+        },
+        {
+            q: "सेरेनगेटी नेशनल पार्क (Serengeti National Park) किस देश में स्थित है?",
+            options: ["भारत", "तंजानिया", "अमेरिका", "ऑस्ट्रेलिया"],
+            correct: 1,
+            exp: "तंजानिया का सेरेनगेटी और केन्या का मासाई मारा जैसे नेशनल पार्क उन्हीं इलाकों में बनाए गए जो पहले मासाईयों के चरागाह थे। इन पार्कों में चरवाहों का जाना मना हो गया।"
+        },
+        {
+            q: "मासाई समाज ऐतिहासिक रूप से कितने सामाजिक वर्गों (Social Categories) में बँटा हुआ था?",
+            options: ["चार (ब्राह्मण, क्षत्रिय, वैश्य, शूद्र)", "दो (वरिष्ठ/Elders और योद्धा/Warriors)", "तीन (राजा, मंत्री, प्रजा)", "वर्गों में नहीं बँटा था"],
+            correct: 1,
+            exp: "मासाई समाज दो हिस्सों में बँटा था: 'Elders' (वरिष्ठ) जो कबीले के फैसले लेते थे, और 'Warriors' (योद्धा) जो नौजवान होते थे और कबीले की रक्षा करते थे।"
+        },
+        {
+            q: "मासाई समाज में 'योद्धाओं' (Warriors) का मुख्य काम क्या था?",
+            options: ["व्यापार करना", "खेती करना", "दूसरे कबीलों पर हमला करके जानवर छीनना और कबीले की रक्षा करना", "किताबें लिखना"],
+            correct: 2,
+            exp: "मासाई समाज में जानवरों को ही सबसे बड़ी संपत्ति माना जाता था। योद्धा अपनी बहादुरी साबित करने के लिए मवेशी-हमले (Cattle Raids) करते थे।"
+        },
+        {
+            q: "ब्रिटिश राज ने मासाई समाज की संरचना को कमज़ोर करने के लिए क्या कदम उठाया?",
+            options: ["उन्होंने 'मुखिया' (Chiefs) नियुक्त कर दिए और उन पर ज़िम्मेदारी डाल दी", "उन्होंने एल्डर्स को और मजबूत किया", "उन्होंने योद्धाओं को सेना में भरती किया", "उन्होंने समाज को स्वतंत्र छोड़ दिया"],
+            correct: 0,
+            exp: "अंग्रेजों ने अपनी सुविधा के लिए मासाई उप-समूहों के 'मुखिया' बना दिए। इन मुखियाओं ने धीरे-धीरे धन और सत्ता बटोर ली, जिससे मासाई समाज की पुरानी व्यवस्था टूट गई।"
+        },
+        {
+            q: "जब अफ्रीका में सूखा (Drought) पड़ता था, तो चरवाहों का सबसे बड़ा नुकसान क्या होता था?",
+            options: ["उनकी मशीनें खराब हो जाती थीं", "उनके जानवर भारी संख्या में मर जाते थे", "उन्हें बहुत फायदा होता था", "वे यूरोप चले जाते थे"],
+            correct: 1,
+            exp: "चूँकि अंग्रेजों ने उन्हें एक छोटे और सूखे इलाके में कैद कर दिया था, वे सूखे के दौरान अपने जानवरों को दूसरी जगह नहीं ले जा पाते थे। 1933-34 के सूखे में मासाईयों के आधे जानवर मर गए थे।"
+        },
+        {
+            q: "क्या औपनिवेशिक काल के संकटों का प्रभाव सभी मासाई लोगों पर एक जैसा पड़ा?",
+            options: ["हाँ, सभी गरीब हो गए", "नहीं, अमीर 'मुखिया' बच गए, जबकि आम चरवाहे बर्बाद हो गए", "हाँ, सभी अमीर हो गए", "अंग्रेजों पर प्रभाव पड़ा"],
+            correct: 1,
+            exp: "अंग्रेजों द्वारा बनाए गए मुखियाओं के पास नियमित आमदनी थी। वे सूखे में भी जानवर खरीद लेते थे और व्यापार करते थे। लेकिन गरीब चरवाहों के पास बचने का कोई साधन नहीं था।"
+        },
+        {
+            q: "जो गरीब मासाई अपने जानवर खो बैठे, उन्होंने अपना जीवन चलाने के लिए क्या किया?",
+            options: ["उन्होंने पढ़ाई शुरू कर दी", "वे शहरों में जाकर चारकोल जलाने, सड़क बनाने या अन्य मज़दूरी का काम करने लगे", "वे राजा बन गए", "उन्होंने खेती की"],
+            correct: 1,
+            exp: "जानवर खोने के बाद गरीब मासाई शहरों की तरफ भागने को मजबूर हो गए। किस्मत वालों को छोटा-मोटा काम मिल जाता था, बाकी बेरोज़गार रहते थे।"
+        },
+        {
+            q: "शब्द 'घुमंतू' (Nomad) का सही अर्थ क्या है?",
+            options: ["जो हमेशा एक ही जगह रहता है", "जो लोग रोजी-रोटी की तलाश में एक जगह से दूसरी जगह घूमते रहते हैं", "जो जंगलों में शिकार करते हैं", "जो शहरों में नौकरी करते हैं"],
+            correct: 1,
+            exp: "चरवाहे खानाबदोश (Nomads) होते हैं। वे अपने जानवरों (भेड़, बकरी, ऊँट, गाय) के चारे और पानी की तलाश में मौसम के हिसाब से अपनी जगह बदलते रहते हैं।"
+        },
+        {
+            q: "'कफिला' (Kafila) किसे कहते हैं?",
+            options: ["व्यापारियों के सामान को", "चरवाहों के उस जत्थे (समूह) को जो एक साथ यात्रा करता है", "जंगली जानवरों के झुंड को", "अंग्रेजों की फौज को"],
+            correct: 1,
+            exp: "जब गद्दी या गुज्जर बकरवाल पहाड़ों पर ऊपर या नीचे जाते हैं, तो उनके कई परिवार एक साथ यात्रा करते हैं। इस समूह को 'कफिला' कहा जाता है।"
+        },
+        {
+            q: "भारत में औपनिवेशिक सरकार ने वन कानूनों को लागू करते समय क्या तर्क दिया?",
+            options: ["चरवाहे जंगलों की रक्षा करते हैं", "चरवाहे (उनके जानवर) छोटे पौधों और जड़ों को खा जाते हैं, जिससे जंगल नष्ट होते हैं", "चरवाहों को जंगल का राजा बनाना चाहिए", "चरवाहे टैक्स ज्यादा देते हैं"],
+            correct: 1,
+            exp: "अंग्रेजों का तर्क था कि जानवरों के चरने से छोटे पेड़-पौधे पनप नहीं पाते। इसलिए उन्होंने जंगलों की बाड़बंदी कर दी और चरवाहों को बाहर कर दिया।"
+        },
+        {
+            q: "चराई कर (Grazing Tax) चुकाने के लिए चरवाहों को क्या मिलता था?",
+            options: ["एक 'पास' (Pass) जिसमें टैक्स चुकाने और जंगल में रहने का विवरण होता था", "ज़मीन के कागज़ात", "बंदूक", "राशन का सामान"],
+            correct: 0,
+            exp: "टैक्स चुकाने के बाद चरवाहे को एक 'पास' दिया जाता था जिसे जंगल के गार्ड को दिखाना होता था। पास पर लिखा होता था कि वह कितने जानवर लाया है और उसने कितना टैक्स दिया है।"
+        },
+        {
+            q: "1947 में भारत विभाजन (Partition) का ऊँट पालने वाले 'रायकाओं' पर क्या असर पड़ा?",
+            options: ["वे अमीर हो गए", "वे अब सिंध (पाकिस्तान) पार करके सिंधु नदी के किनारे नहीं जा सकते थे", "वे कश्मीर चले गए", "उन पर कोई असर नहीं पड़ा"],
+            correct: 1,
+            exp: "नई राजनीतिक सीमाओं ने चरवाहों के पुराने रास्ते रोक दिए। रायका जो पहले सिंध तक जाते थे, वे अब हरियाणा के खेतों में जाने लगे हैं क्योंकि नई सीमा पार करना मना है।"
+        },
+        {
+            q: "संबुरु (Samburu) और तुर्काना (Turkana) क्या हैं?",
+            options: ["भारत की नदियाँ", "अफ्रीका के चरवाहा समुदाय", "यूरोप के शहर", "पेड़ों की प्रजातियाँ"],
+            correct: 1,
+            exp: "मासाई की तरह ही संबुरु, तुर्काना, बेदुइन, बोरान आदि अफ्रीका के प्रमुख चरवाहा समुदाय हैं, जो औपनिवेशिक नीतियों के कारण बुरी तरह प्रभावित हुए।"
+        },
+        {
+            q: "शिकारगाहों (Game Reserves) के निर्माण से मासाईयों को क्या नुकसान हुआ?",
+            options: ["उन्हें शिकार करने की नौकरी मिली", "उनसे उनके बेहतरीन चरागाह और पानी के स्रोत छीन लिए गए", "उन्हें वहाँ का मालिक बना दिया गया", "उन्हें नए जानवर मिले"],
+            correct: 1,
+            exp: "गोरे लोगों के मनोरंजन (शिकार) और सफारी के लिए जो गेम रिज़र्व बने, वे मासाईयों के पुराने चरागाह थे। यहाँ न तो वे शिकार कर सकते थे और न जानवर चरा सकते थे।"
+        },
+        {
+            q: "मासाई समाज के 'वरिष्ठों' (Elders) का समाज में क्या स्थान था?",
+            options: ["वे सबसे गरीब थे", "वे शासक वर्ग थे जो सभाओं (Councils) में निर्णय लेते थे और विवाद सुलझाते थे", "वे सेनापति थे", "वे खेती करते थे"],
+            correct: 1,
+            exp: "एल्डर्स समाज के बुजुर्ग और समझदार लोग थे। समाज का पूरा प्रशासन और न्याय व्यवस्था उन्हीं के हाथों में होती थी।"
+        },
+        {
+            q: "मासाई 'योद्धाओं' (Warriors) के लिए समाज में अपना रुतबा साबित करने का सबसे अच्छा तरीका क्या था?",
+            options: ["किताबें पढ़ना", "व्यापार में पैसा कमाना", "दूसरे कबीलों से मवेशी (Cattle) छीनकर लाना", "अंग्रेजों की चापलूसी करना"],
+            correct: 2,
+            exp: "चूँकि मवेशी ही धन था, इसलिए दूसरों से जानवर छीनना बहादुरी का काम माना जाता था। योद्धा अपनी बहादुरी साबित करके ही समाज में इज़्ज़त पाते थे।"
+        },
+        {
+            q: "आधुनिक विश्व में चरवाहों के सामने सबसे बड़ी चुनौती क्या है?",
+            options: ["इंटरनेट की कमी", "चरागाहों का सिकुड़ना और नई राजनीतिक सीमाएँ (Borders)", "जानवरों का बहुत अधिक बढ़ जाना", "खेती का खत्म होना"],
+            correct: 1,
+            exp: "देशों के बीच बनी नई सीमाओं और ज़मीन के प्राइवेट प्रॉपर्टी बनने से चरवाहों की आवाजाही रुक गई है, जो उनके जीने के तरीके के लिए सबसे बड़ा खतरा है।"
+        },
+        {
+            q: "औपनिवेशिक सरकार ने घुमंतू समुदायों को 'संदिग्ध' (Suspicious) क्यों माना?",
+            options: ["क्योंकि वे चोरी करते थे", "क्योंकि वे एक जगह नहीं रहते थे, जिससे उन्हें नियंत्रित करना और टैक्स वसूलना मुश्किल था", "क्योंकि वे बहुत अमीर थे", "क्योंकि वे अंग्रेज़ी बोलते थे"],
+            correct: 1,
+            exp: "अंग्रेज चाहते थे कि लोग एक जगह गाँव में रहकर खेती करें ताकि वे आसानी से उन पर शासन कर सकें और लगान वसूल सकें। घूमते हुए लोगों को वे अपराधी मानते थे।"
+        },
+        {
+            q: "कर्नाटक और आंध्र प्रदेश के 'गोला' (Golas) समुदाय के लोग मुख्य रूप से क्या पालते थे?",
+            options: ["गाय और भैंस", "ऊँट", "हाथी", "सुअर"],
+            correct: 0,
+            exp: "गोला समुदाय गाय और भैंस पालता था, जबकि कुरुमा और कुरुबा भेड़-बकरियाँ पालते थे। ये दक्षिण भारत के पठारी इलाकों के प्रमुख चरवाहे हैं।"
+        },
+        {
+            q: "कोंकण के किसान मानसून के बाद धंगरों की प्रतीक्षा क्यों करते थे?",
+            options: ["क्योंकि वे संगीत गाते थे", "क्योंकि धंगरों के जानवर खेतों के ठूँठ (Stubble) खा जाते थे और गोबर से खेत उपजाऊ हो जाते थे", "क्योंकि धंगर उन्हें हथियार देते थे", "क्योंकि धंगर उन्हें पैसे देते थे"],
+            correct: 1,
+            exp: "खरीफ की फसल कटने के बाद खेत में जो ठूँठ बचते हैं, उन्हें जानवर खा जाते हैं। उनके गोबर से रबी की फसल के लिए खेत को बेहतरीन प्राकृतिक खाद मिल जाती है।"
+        },
+        {
+            q: "रायका समुदाय बरसात के मौसम में बाड़मेर, जैसलमेर, जोधपुर में क्यों रहता है?",
+            options: ["क्योंकि वहाँ बहुत बर्फ होती है", "क्योंकि इस दौरान वहाँ पर्याप्त चारा मिल जाता है", "क्योंकि वहाँ कारखाने हैं", "क्योंकि अंग्रेज ऐसा चाहते थे"],
+            correct: 1,
+            exp: "बरसात में रेगिस्तान में भी कुछ घास उग आती है, जिससे जानवरों को चारा मिल जाता है। लेकिन अक्टूबर तक चारा खत्म हो जाता है, तब वे नई जगह निकल पड़ते हैं।"
+        },
+        {
+            q: "अंग्रेजों की 'वन नीतियों' का चरवाहों के जीवन पर क्या अंतिम प्रभाव पड़ा?",
+            options: ["उनका जीवन बहुत आसान हो गया", "उन्हें अपने जानवरों की संख्या कम करनी पड़ी और कई चरवाहे मज़दूर बन गए", "वे सब अमीर हो गए", "उन्हें जंगलों का मालिक बना दिया गया"],
+            correct: 1,
+            exp: "चरागाह छिनने से जानवरों की मौतें बढ़ने लगीं। मजबूरन चरवाहों को अपने जानवर बेचने पड़े और खेती या मज़दूरी का रास्ता अपनाना पड़ा।"
+        },
+        {
+            q: "क्या चरवाही (Pastoralism) एक पिछड़ा और पुराना तरीका है जो आज के समय में प्रासंगिक नहीं है?",
+            options: ["हाँ, इसे तुरंत बंद कर देना चाहिए", "नहीं, पर्यावरणविद मानते हैं कि सूखे और पहाड़ी इलाकों के लिए यह सबसे बेहतरीन और टिकाऊ (Sustainable) जीवनशैली है", "हाँ, यह प्रकृति के लिए नुकसानदायक है", "इस पर कोई रिसर्च नहीं हुई है"],
+            correct: 1,
+            exp: "वैज्ञानिक और पर्यावरणविद अब मानते हैं कि जिन इलाकों में खेती मुश्किल है, वहाँ खानाबदोश चरवाही पर्यावरण के अनुकूल और सबसे बेहतरीन मॉडल है।"
+        },
+        {
+            q: "मासाईयों के 'मुखिया' (Chiefs) अंग्रेजों के वफादार क्यों बन गए थे?",
+            options: ["डर के कारण", "अंग्रेज उन्हें नियमित वेतन देते थे जिससे वे अमीर बन गए थे", "उन्हें इंग्लैंड भेजा जाता था", "वे ऐसा ही चाहते थे"],
+            correct: 1,
+            exp: "अंग्रेजों ने अपनी सुविधा के लिए मुखियाओं को नियुक्त किया और उन्हें वेतन दिया। इसी पैसे से मुखिया जानवर और ज़मीन खरीदते थे और आम चरवाहों से अलग होकर शासक बन गए।"
+        },
+        {
+            q: "औपनिवेशिक अफ्रीका में गोरे लोगों का क्या मानना था?",
+            options: ["कि मासाई उनके बराबर हैं", "कि मासाई 'खतरनाक और जंगली' हैं और उनसे दूर रहना चाहिए", "कि मासाई बहुत पढ़े-लिखे हैं", "कि मासाईयों से खेती सीखनी चाहिए"],
+            correct: 1,
+            exp: "गोरे आबादकार मासाईयों से नफरत करते थे। उन्होंने अलग बस्तियाँ बसाईं और मासाईयों को गोरे लोगों के इलाकों में घुसने से मना कर दिया था।"
+        },
+        {
+            q: "चरवाहों के जीवन का मुख्य आधार (Core Philosophy) क्या होता है?",
+            options: ["एक जगह घर बनाकर रहना", "गतिशीलता (Mobility) - समय और मौसम के अनुसार अपनी जगह बदलते रहना", "कारखानों में काम करना", "सिर्फ खेती करना"],
+            correct: 1,
+            exp: "गतिशीलता ही चरवाहों की जान है। जब एक जगह चारा खत्म होता है, वे दूसरी जगह चले जाते हैं। इसी से ज़मीन को खुद को ठीक करने (Recover) का समय मिलता है।"
+        },
+        {
+            q: "भारत में चरवाहों ने आधुनिक परिवर्तनों के साथ कैसे तालमेल (Adaptation) बिठाया?",
+            options: ["उन्होंने अपना पेशा पूरी तरह छोड़ दिया", "उन्होंने अपनी यात्राओं की दिशा बदली, नए चरागाह खोजे और कुछ ने राजनीतिक दबाव बनाना शुरू किया", "उन्होंने हथियार उठा लिए", "उन्होंने सरकार से ज़मीन खरीदी"],
+            correct: 1,
+            exp: "आधुनिक चरवाहों ने हार नहीं मानी है। वे समय के हिसाब से बदल गए हैं, नए इलाके खोज लिए हैं और अब अपने अधिकारों के लिए सरकार से माँग भी करते हैं।"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let isAnswered = false;
+
+    // DOM Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const endScreen = document.getElementById('end-screen');
+    const qCounter = document.getElementById('q-counter');
+    const progressBar = document.getElementById('progress-bar');
+    const questionText = document.getElementById('question-text');
+    const optionsList = document.getElementById('options-list');
+    const explanationBox = document.getElementById('explanation-box');
+    const explanationText = document.getElementById('explanation-text');
+    const nextBtnContainer = document.getElementById('next-btn-container');
+
+    function startQuiz() {
+        startScreen.classList.remove('active');
+        quizScreen.classList.add('active');
+        currentQuestion = 0;
+        score = 0;
+        wrongAnswers = [];
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        isAnswered = false;
+        const q = questions[currentQuestion];
+        
+        // Update UI
+        qCounter.innerHTML = `<i class="fa-solid fa-list-ol mr-1"></i> ${currentQuestion + 1} / ${questions.length}`;
+        progressBar.style.width = `${((currentQuestion) / questions.length) * 100}%`;
+        
+        questionText.innerHTML = `<span class="text-[var(--accent-sand)] text-sm block mb-2"><i class="fa-solid fa-circle-question mr-1"></i> प्रश्न ${currentQuestion + 1}:</span> ${q.q}`;
+        
+        // Hide Explanation and Next Button
+        explanationBox.classList.remove('show');
+        nextBtnContainer.classList.remove('show');
+        
+        // Render Options
+        optionsList.innerHTML = '';
+        const labels = ['A', 'B', 'C', 'D'];
+        q.options.forEach((opt, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.onclick = () => selectOption(index, div);
+            div.innerHTML = `
+                <div class="option-icon">${labels[index]}</div>
+                <div>${opt}</div>
+            `;
+            optionsList.appendChild(div);
+        });
+    }
+
+    function selectOption(selectedIndex, optionElement) {
+        if (isAnswered) return; // Prevent multiple clicks
+        isAnswered = true;
+        
+        const q = questions[currentQuestion];
+        const allOptions = optionsList.querySelectorAll('.option');
+        
+        // Check correctness
+        if (selectedIndex === q.correct) {
+            score++;
+            optionElement.classList.add('correct');
+            optionElement.querySelector('.option-icon').innerHTML = '<i class="fa-solid fa-check"></i>';
+        } else {
+            optionElement.classList.add('wrong');
+            optionElement.querySelector('.option-icon').innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            // Highlight correct one
+            allOptions[q.correct].classList.add('correct');
+            allOptions[q.correct].querySelector('.option-icon').innerHTML = '<i class="fa-solid fa-check"></i>';
+            
+            // Record wrong answer
+            wrongAnswers.push({
+                qNum: currentQuestion + 1,
+                question: q.q,
+                userAns: q.options[selectedIndex],
+                correctAns: q.options[q.correct],
+                exp: q.exp
+            });
+        }
+        
+        // Show Explanation
+        explanationText.innerText = q.exp;
+        explanationBox.classList.add('show');
+        
+        // Show Next Button
+        if (currentQuestion === questions.length - 1) {
+            document.getElementById('next-btn').innerHTML = 'परिणाम देखें <i class="fa-solid fa-flag-checkered"></i>';
+        } else {
+            document.getElementById('next-btn').innerHTML = 'अगला प्रश्न <i class="fa-solid fa-arrow-right"></i>';
+        }
+        nextBtnContainer.classList.add('show');
+        
+        // Auto scroll
+        setTimeout(() => {
+            document.getElementById('app-container').scrollTo({
+                top: document.getElementById('app-container').scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            loadQuestion();
+        } else {
+            showEndScreen();
+        }
+    }
+
+    function showEndScreen() {
+        quizScreen.classList.remove('active');
+        endScreen.classList.add('active');
+        
+        const scoreCircle = document.getElementById('final-score');
+        const scoreMsg = document.getElementById('score-msg');
+        
+        scoreCircle.innerText = `${score}/50`;
+        
+        // Styling based on score
+        const percentage = (score / 50) * 100;
+        if(percentage >= 90) {
+            scoreCircle.style.borderColor = "#4caf50";
+            scoreCircle.style.color = "#4caf50";
+            scoreMsg.innerHTML = "अद्भुत! 🏆 UPSC AIR 1 की तरफ एकदम सही कदम!";
+        } else if(percentage >= 70) {
+            scoreCircle.style.borderColor = "#e6c280";
+            scoreCircle.style.color = "#e6c280";
+            scoreMsg.innerHTML = "बहुत अच्छा! 🌟 थोड़ी सी और मेहनत की जरूरत है।";
+        } else {
+            scoreCircle.style.borderColor = "#e57373";
+            scoreCircle.style.color = "#e57373";
+            scoreMsg.innerHTML = "कोई बात नहीं दोस्त! 📚 गलतियों से सीखना ही टॉपर की निशानी है।";
+        }
+        
+        // Render wrong answers
+        if (wrongAnswers.length > 0) {
+            document.getElementById('wrong-answers-container').style.display = 'block';
+            const list = document.getElementById('wrong-answers-list');
+            list.innerHTML = '';
+            wrongAnswers.forEach(item => {
+                list.innerHTML += `
+                    <div class="wrong-item">
+                        <div class="wrong-q">Q${item.qNum}. ${item.question}</div>
+                        <div class="wrong-user-ans"><i class="fa-solid fa-xmark mr-1"></i> <b>आपका उत्तर:</b> ${item.userAns}</div>
+                        <div class="wrong-correct-ans"><i class="fa-solid fa-check-double mr-1"></i> <b>सही उत्तर:</b> ${item.correctAns}</div>
+                        <div class="wrong-exp"><i class="fa-solid fa-lightbulb mr-1"></i> <b>UPSC फैक्ट:</b> ${item.exp}</div>
+                    </div>
+                `;
+            });
+        } else {
+             document.getElementById('wrong-answers-container').style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>
+
